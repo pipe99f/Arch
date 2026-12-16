@@ -1,5 +1,5 @@
 #!/bin/bash
-set -uo pipefail
+set -euo pipefail
 
 LOG_FILE="$HOME/arch-setup.log"
 

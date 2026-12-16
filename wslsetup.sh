@@ -1,38 +1,64 @@
 #!/bin/bash
-set -uo pipefail
+set -uoe pipefail
 
 LOG_FILE="/var/log/arch-setup.log"
 
 if [ -t 1 ]; then
-    RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[0;33m'; BOLD='\033[1m'; NC='\033[0m'
+	RED='\033[0;31m'
+	GREEN='\033[0;32m'
+	YELLOW='\033[0;33m'
+	BOLD='\033[1m'
+	NC='\033[0m'
 else
-    RED=''; GREEN=''; YELLOW=''; BOLD=''; NC=''
+	RED=''
+	GREEN=''
+	YELLOW=''
+	BOLD=''
+	NC=''
 fi
 
-log()    { echo "$(date '+%Y-%m-%d %H:%M:%S') $*" >> "$LOG_FILE"; }
-info()   { local msg="[INFO]  $*"; echo -e "${GREEN}${msg}${NC}"; log "$msg"; }
-warn()   { local msg="[WARN]  $*"; echo -e "${YELLOW}${msg}${NC}"; log "$msg"; }
-error()  { local msg="[ERROR] $*"; echo -e "${RED}${msg}${NC}"; log "$msg"; }
-step()   { local msg="========  $*  ========"; echo ""; echo -e "${BOLD}${msg}${NC}"; log "$msg"; }
+log() { echo "$(date '+%Y-%m-%d %H:%M:%S') $*" >>"$LOG_FILE"; }
+info() {
+	local msg="[INFO]  $*"
+	echo -e "${GREEN}${msg}${NC}"
+	log "$msg"
+}
+warn() {
+	local msg="[WARN]  $*"
+	echo -e "${YELLOW}${msg}${NC}"
+	log "$msg"
+}
+error() {
+	local msg="[ERROR] $*"
+	echo -e "${RED}${msg}${NC}"
+	log "$msg"
+}
+step() {
+	local msg="========  $*  ========"
+	echo ""
+	echo -e "${BOLD}${msg}${NC}"
+	log "$msg"
+}
 
 run() {
-    local desc="$1"; shift
-    step "$desc"
-    "$@"
-    local rc=$?
-    if [ $rc -eq 0 ]; then
-        info "$desc — done"
-    else
-        error "$desc — failed (exit $rc)"
-        return $rc
-    fi
+	local desc="$1"
+	shift
+	step "$desc"
+	"$@"
+	local rc=$?
+	if [ "$rc" -eq 0 ]; then
+		info "$desc — done"
+	else
+		error "$desc — failed (exit $rc)"
+		return "$rc"
+	fi
 }
 
 info "Starting wslsetup.sh — $(date)"
 
 step "Configuring timezone and locale"
 ln -sf /usr/share/zoneinfo/America/Bogota /etc/localtime
-sed -i 's/#en_US UTF-8/en_US UTF-8/' /etc/locale.gen
+sed -i 's/^#\(en_US\.UTF-8 UTF-8\)/\1/' /etc/locale.gen
 locale-gen
 localectl set-locale LANG=en_US.UTF-8
 
@@ -43,7 +69,7 @@ step "Setting root password"
 set_password() {
 	local username="${1:-}"
 	while true; do
-		if [ -z "$username" ]; then
+		if [ "$username" = "" ]; then
 			if passwd; then
 				info "Password set successfully."
 				return 0
@@ -92,7 +118,15 @@ fi
 run "Selecting fastest mirrors" reflector --latest 20 --protocol https --sort rate --save /etc/pacman.d/mirrorlist
 
 step "Cleaning up"
-rm /var/lib/pacman/db.lck
+if [ -e /var/lib/pacman/db.lck ]; then
+	if pgrep -x pacman >/dev/null; then
+		warn "pacman is still running, not removing the lock"
+		exit 1
+	else
+		warn "Removing stale pacman lock"
+		rm -f /var/lib/pacman/db.lck
+	fi
+fi
 
 info "wslsetup.sh completed — $(date)"
 info "Switch from root to new user (reboot) and run wslsetup_user.sh"

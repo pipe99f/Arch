@@ -1,5 +1,5 @@
 #!/bin/bash
-set -uo pipefail
+set -euo pipefail
 
 LOG_FILE="$HOME/arch-setup.log"
 
@@ -114,4 +114,3 @@ pixi global install --environment data-science-env pynvim jupyter_client plotly 
 "$HOME"/.pixi/envs/data-science-env/bin/python -m ipykernel install --user --name pixi_ds_global
 
 info "wslsetup_user.sh completed — $(date)"
-
