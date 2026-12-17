@@ -122,12 +122,12 @@ fi
 
 run "Installing bootloader" grub-install --target=x86_64-efi --efi-directory=/boot --bootloader-id=GRUB || exit 1
 
+run "Generating GRUB config" grub-mkconfig -o /boot/grub/grub.cfg || exit 1
+
 step "Configuring GRUB defaults"
 sed -i 's/#GRUB_SAVEDEFAULT=true/GRUB_SAVEDEFAULT=true/' /etc/default/grub
 sed -i 's/GRUB_DEFAULT=0/GRUB_DEFAULT=saved/' /etc/default/grub
 sed -i 's/#GRUB_DISABLE_OS_PROBER=false/GRUB_DISABLE_OS_PROBER=false/' /etc/default/grub
-
-run "Generating GRUB config" grub-mkconfig -o /boot/grub/grub.cfg || exit 1
 
 run "Enabling system services" systemctl enable NetworkManager sshd.service reflector.timer avahi-daemon ntpd.service acpid
 
