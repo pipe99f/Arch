@@ -1,14 +1,15 @@
 # --- Web & Communication ---
 telegram-desktop  # Telegram messaging client
 qbittorrent       # BitTorrent client
+rclone            # backup with cloud services
 
 # --- Documents, Office, & Note Taking ---
 anki              # Flashcard program for intelligent learning
 calibre           # E-book management application
 libreoffice-fresh # Full-featured office suite (latest features)
+obsidian          # Nice note taking app
 pdfarranger       # Small python-gtk application to merge/split/rotate PDFs
-pdftk             # A more powerful cli tool for working with PDFs (I
-rearrange music sheet pdfs with this)
+pdftk             # A more powerful cli tool for working with PDFs (I rearrange music sheet pdfs with this)
 typst             # Great document typesetting system
 xournalpp         # Handwritten note-taking software with PDF annotation
 

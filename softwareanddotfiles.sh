@@ -152,7 +152,7 @@ if [ -d "$HOME/dotfiles" ]; then
 else
     run "Cloning dotfiles" git clone https://github.com/pipe99f/dotfiles "$HOME"/dotfiles
 fi
-(cd "$HOME/dotfiles" && rm -f "$HOME"/.zshrc "$HOME"/.bashrc "$HOME"/.bash_profile "$HOME"/.config/atuin/config.toml "$HOME"/.config/mimeapps.list "$HOME"/.config/ghostty/config.ghostty && stow -- *)
+(cd "$HOME/dotfiles" && rm -f "$HOME"/.zshrc "$HOME"/.bashrc "$HOME"/.bash_profile "$HOME"/.config/atuin/config.toml "$HOME"/.config/mimeapps.list "$HOME"/.config/ghostty/config.ghostty && stow *)
 
 step "Installing pixi packages"
 pixi global install --environment data-science-env pynvim jupyter_client plotly kaleido-core python-kaleido pyperclip radian jupyterlab jupyter_console ipython
